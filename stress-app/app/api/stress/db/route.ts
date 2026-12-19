@@ -2,12 +2,19 @@ import { NextRequest, NextResponse } from 'next/server'
 import { query } from '@/lib/db'
 import { stressState, startLockStress, stopLockStress } from '@/lib/stress-engine'
 import { randomUUID } from 'crypto'
+import { startDbFlood, stopDbFlood } from '@/lib/db-flood'
 
 export const dynamic = 'force-dynamic'
 
 export async function POST(req: NextRequest) {
   const body = await req.json()
   const { type = 'insert', batch = 10 } = body
+
+  if (type === 'select-flood' || type === 'insert-flood') {
+    const { connections = 10, duration = 60, batchSize = 500 } = body
+    startDbFlood(type === 'select-flood' ? 'select' : 'insert', Number(connections), Number(duration), Number(batchSize))
+    return NextResponse.json({ ok: true, type, connections, duration })
+  }
 
   if (!stressState.db.active) {
     stressState.db.active = true
@@ -54,6 +61,7 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE() {
   stopLockStress()
+  stopDbFlood()
   stressState.db.active = false
   return NextResponse.json({ ok: true })
 }
