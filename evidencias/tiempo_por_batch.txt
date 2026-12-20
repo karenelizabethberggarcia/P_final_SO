@@ -1,0 +1,3 @@
+Tiempo medio por batch (5 batches, forward + backward), con HTTP Flood y Query Flood activos:
+  con limite (docker update --cpus 1.0 entorno_jupyter): 25.85 s
+  sin limite (docker update --cpus 0 entorno_jupyter):   124.42 s
